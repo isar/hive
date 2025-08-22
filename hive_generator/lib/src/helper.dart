@@ -1,5 +1,5 @@
 import 'package:analyzer/dart/constant/value.dart';
-import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/element2.dart';
 import 'package:hive/hive.dart';
 import 'package:source_gen/source_gen.dart';
 
@@ -12,7 +12,7 @@ class HiveFieldInfo {
   final DartObject? defaultValue;
 }
 
-HiveFieldInfo? getHiveFieldAnn(Element element) {
+HiveFieldInfo? getHiveFieldAnn(Element2 element) {
   var obj = _hiveFieldChecker.firstAnnotationOfExact(element);
   if (obj == null) return null;
 
@@ -22,7 +22,7 @@ HiveFieldInfo? getHiveFieldAnn(Element element) {
   );
 }
 
-bool isLibraryNNBD(Element element) {
+bool isLibraryNNBD(Element2 element) {
   final dartVersion = element.library!.languageVersion.effective;
   // Libraries with the dart version >= 2.12 are nnbd
   if (dartVersion.major >= 2 && dartVersion.minor >= 12) {

@@ -103,9 +103,9 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
       var getter = interface.lookUpGetter(name: name, library: library);
       if (getter != null) {
         var getterAnn =
-            getHiveFieldAnn(getter.variable) ?? getHiveFieldAnn(getter);
+            getHiveFieldAnn(getter.variable2) ?? getHiveFieldAnn(getter);
         if (getterAnn != null) {
-          var field = getter.variable;
+          var field = getter.variable2;
           getters.add(AdapterField(
             getterAnn.index,
             field.displayName,
@@ -118,9 +118,9 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
       var setter = interface.lookUpSetter(name: '$name=', library: library);
       if (setter != null) {
         var setterAnn =
-            getHiveFieldAnn(setter.variable) ?? getHiveFieldAnn(setter);
+            getHiveFieldAnn(setter.variable2) ?? getHiveFieldAnn(setter);
         if (setterAnn != null) {
-          var field = setter.variable;
+          var field = setter.variable2;
           setters.add(AdapterField(
             setterAnn.index,
             field.displayName,
