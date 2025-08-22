@@ -23,7 +23,7 @@ class EnumBuilder extends Builder {
     var defaultField = getters.firstWhere(
         (it) => it.defaultValue?.toBoolValue() == true,
         orElse: () => getters.first);
-    code.writeln(''' 
+    code.writeln('''
       default:
         return ${interface.name}.${defaultField.name};
       }''');
