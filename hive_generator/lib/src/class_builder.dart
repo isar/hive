@@ -218,7 +218,7 @@ String _suffixFromType(DartType type) {
 }
 
 String _displayString(DartType e) {
-  var suffix = _suffixFromType(e);
-  return '${e.getDisplayString(withNullability: false)}$suffix';
-  // return '${e.getDisplayString()}$suffix';
+  // Use getDisplayString with nullability to avoid manual suffix handling
+  // which could lead to duplicate question marks
+  return e.getDisplayString(withNullability: true);
 }
