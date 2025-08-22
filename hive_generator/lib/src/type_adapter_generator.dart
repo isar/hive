@@ -1,4 +1,4 @@
-import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/element2.dart';
 import 'package:build/build.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_generator/src/builder.dart';
@@ -22,7 +22,7 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
 
   @override
   Future<String> generateForAnnotatedElement(
-      Element element, ConstantReader annotation, BuildStep buildStep) async {
+      Element2 element, ConstantReader annotation, BuildStep buildStep) async {
     var interface = getInterface(element);
     var library = await buildStep.inputLibrary;
     var gettersAndSetters = getAccessors(interface, library);
@@ -35,8 +35,8 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
 
     var typeId = getTypeId(annotation);
 
-    var adapterName = getAdapterName(interface.name, annotation);
-    var builder = interface is EnumElement
+    var adapterName = getAdapterName(interface.displayName, annotation);
+    var builder = interface is EnumElement2
         ? EnumBuilder(interface, getters)
         : ClassBuilder(interface, getters, setters);
 
@@ -68,24 +68,24 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
     ''';
   }
 
-  InterfaceElement getInterface(Element element) {
+  InterfaceElement2 getInterface(Element2 element) {
     check(element.kind == ElementKind.CLASS || element.kind == ElementKind.ENUM,
         'Only classes or enums are allowed to be annotated with @HiveType.');
 
-    return element as InterfaceElement;
+    return element as InterfaceElement2;
   }
 
-  Set<String> getAllAccessorNames(InterfaceElement interface) {
+  Set<String> getAllAccessorNames(InterfaceElement2 interface) {
     var accessorNames = <String>{};
 
-    var supertypes = interface.allSupertypes.map((it) => it.element2);
+    var supertypes = interface.allSupertypes.map((it) => it.element);
     for (var type in [interface, ...supertypes]) {
-      for (var accessor in type.accessors) {
-        if (accessor.isSetter) {
-          var name = accessor.name;
+      for (var accessor in [...type.getters2, ...type.setters2]) {
+        if (accessor is SetterElement) {
+          var name = accessor.displayName;
           accessorNames.add(name.substring(0, name.length - 1));
         } else {
-          accessorNames.add(accessor.name);
+          accessorNames.add(accessor.displayName);
         }
       }
     }
@@ -94,13 +94,13 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
   }
 
   List<List<AdapterField>> getAccessors(
-      InterfaceElement interface, LibraryElement library) {
+      InterfaceElement2 interface, LibraryElement2 library) {
     var accessorNames = getAllAccessorNames(interface);
 
     var getters = <AdapterField>[];
     var setters = <AdapterField>[];
     for (var name in accessorNames) {
-      var getter = interface.lookUpGetter(name, library);
+      var getter = interface.lookUpGetter(name: name, library: library);
       if (getter != null) {
         var getterAnn =
             getHiveFieldAnn(getter.variable) ?? getHiveFieldAnn(getter);
@@ -108,14 +108,14 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
           var field = getter.variable;
           getters.add(AdapterField(
             getterAnn.index,
-            field.name,
+            field.displayName,
             field.type,
             getterAnn.defaultValue,
           ));
         }
       }
 
-      var setter = interface.lookUpSetter('$name=', library);
+      var setter = interface.lookUpSetter(name: '$name=', library: library);
       if (setter != null) {
         var setterAnn =
             getHiveFieldAnn(setter.variable) ?? getHiveFieldAnn(setter);
@@ -123,7 +123,7 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
           var field = setter.variable;
           setters.add(AdapterField(
             setterAnn.index,
-            field.name,
+            field.displayName,
             field.type,
             setterAnn.defaultValue,
           ));

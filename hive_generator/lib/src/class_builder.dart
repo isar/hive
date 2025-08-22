@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:analyzer/dart/constant/value.dart';
-import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/element2.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:hive/hive.dart';
@@ -13,7 +13,7 @@ import 'type_helper.dart';
 
 class ClassBuilder extends Builder {
   ClassBuilder(
-    InterfaceElement interface,
+    InterfaceElement2 interface,
     List<AdapterField> getters,
     List<AdapterField> setters,
   ) : super(interface, getters, setters);
@@ -28,14 +28,14 @@ class ClassBuilder extends Builder {
   @override
   String buildRead() {
     var constr =
-        interface.constructors.firstOrNullWhere((it) => it.name.isEmpty);
+        interface.constructors.firstOrNullWhere((it) => it.displayName.isEmpty);
     check(constr != null, 'Provide an unnamed constructor.');
 
     // The remaining fields to initialize.
     var fields = setters.toList();
 
     // Empty classes
-    if (constr!.parameters.isEmpty && fields.isEmpty) {
+    if (constr!.formalParameters.isEmpty && fields.isEmpty) {
       return 'return ${interface.name}();';
     }
 
@@ -49,7 +49,7 @@ class ClassBuilder extends Builder {
     return ${interface.name}(
     ''');
 
-    for (var param in constr.parameters) {
+    for (var param in constr.formalParameters) {
       var field = fields.firstOrNullWhere((it) => it.name == param.name);
       // Final fields
       field ??= getters.firstOrNullWhere((it) => it.name == param.name);
