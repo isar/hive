@@ -25,11 +25,14 @@ class ClassBuilder extends Builder {
   @override
   String buildRead() {
     var constr = interface.constructors.firstOrNullWhere((it) => it.displayName.isEmpty);
-    // var constr = interface.constructors.firstOrNullWhere(
-    //     (it) => (it.displayName?.isEmpty ?? true) ||
-    //             it.displayName == interface.displayName ||
-    //             it.displayName == 'new');
-    check(constr != null, 'Provide an unnamed constructor.');
+    if (constr == null) {
+      var availableConstructors = interface.constructors
+          .map((c) => c.displayName.isEmpty ? '${interface.name}()' : '${interface.name}.${c.displayName}()')
+          .join(', ');
+      throw 'Class ${interface.name} needs an unnamed constructor to generate a TypeAdapter. '
+          'Available constructors: $availableConstructors. '
+          'Add an unnamed constructor like: ${interface.name}();';
+    }
 
     // The remaining fields to initialize.
     var fields = setters.toList();
