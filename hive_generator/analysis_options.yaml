@@ -6,6 +6,7 @@ analyzer:
     implicit-casts: false
   errors:
     include_file_not_found: ignore
+    lines_longer_than_80_chars: ignore
 linter:
   rules:
     #- public_member_api_docs
@@ -18,7 +19,7 @@ linter:
     - avoid_relative_lib_imports
     - avoid_renaming_method_parameters
     - avoid_return_types_on_setters
-
+    - avoid_returning_null
     - avoid_types_as_parameter_names
     - avoid_unused_constructor_parameters
     - await_only_futures
@@ -32,10 +33,11 @@ linter:
     - empty_constructor_bodies
     - empty_statements
     - implementation_imports
-
+    - invariant_booleans
+    - iterable_contains_unrelated_type
     - library_names
     - library_prefixes
-
+    - list_remove_unrelated_type
     - lines_longer_than_80_chars
     - no_adjacent_strings_in_list
     - no_duplicate_case_values
@@ -44,7 +46,7 @@ linter:
     - omit_local_variable_types
     - only_throw_errors
     - overridden_fields
-
+    - package_api_docs
     - package_names
     - package_prefixed_library_names
     - prefer_adjacent_string_concatenation
@@ -52,7 +54,7 @@ linter:
     - prefer_conditional_assignment
     - prefer_const_constructors
     - prefer_contains
-
+    - prefer_equal_for_default_values
     - prefer_final_fields
     - prefer_initializing_formals
     - prefer_interpolation_to_compose_strings

@@ -24,10 +24,11 @@ class ClassBuilder extends Builder {
 
   @override
   String buildRead() {
-    var constr = interface.constructors.firstOrNullWhere(
-        (it) => (it.name?.isEmpty ?? true) ||
-                it.name == interface.name ||
-                it.name == 'new');
+    var constr = interface.constructors.firstOrNullWhere((it) => it.displayName.isEmpty);
+    // var constr = interface.constructors.firstOrNullWhere(
+    //     (it) => (it.displayName?.isEmpty ?? true) ||
+    //             it.displayName == interface.displayName ||
+    //             it.displayName == 'new');
     check(constr != null, 'Provide an unnamed constructor.');
 
     // The remaining fields to initialize.
@@ -218,5 +219,6 @@ String _suffixFromType(DartType type) {
 
 String _displayString(DartType e) {
   var suffix = _suffixFromType(e);
-  return '${e.getDisplayString()}$suffix';
+  return '${e.getDisplayString(withNullability: false)}$suffix';
+  // return '${e.getDisplayString()}$suffix';
 }
