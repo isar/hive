@@ -1,4 +1,4 @@
-import 'package:analyzer/dart/element/element2.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:build/build.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_generator/src/builder.dart';
@@ -22,7 +22,7 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
 
   @override
   Future<String> generateForAnnotatedElement(
-      Element2 element, ConstantReader annotation, BuildStep buildStep) async {
+      Element element, ConstantReader annotation, BuildStep buildStep) async {
     var interface = getInterface(element);
     var library = await buildStep.inputLibrary;
     var gettersAndSetters = getAccessors(interface, library);
@@ -35,8 +35,8 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
 
     var typeId = getTypeId(annotation);
 
-    var adapterName = getAdapterName(interface., annotation);
-    var builder = interface is EnumElement2
+    var adapterName = getAdapterName(interface.name!, annotation);
+    var builder = interface is EnumElement
         ? EnumBuilder(interface, getters)
         : ClassBuilder(interface, getters, setters);
 
@@ -68,25 +68,27 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
     ''';
   }
 
-  InterfaceElement2 getInterface(Element2 element) {
+  InterfaceElement getInterface(Element element) {
     check(element.kind == ElementKind.CLASS || element.kind == ElementKind.ENUM,
         'Only classes or enums are allowed to be annotated with @HiveType.');
 
-    return element as InterfaceElement2;
+    return element as InterfaceElement;
   }
 
-  Set<String> getAllAccessorNames(InterfaceElement2 interface) {
+  Set<String> getAllAccessorNames(InterfaceElement interface) {
     var accessorNames = <String>{};
 
     var supertypes = interface.allSupertypes.map((it) => it.element);
     for (var type in [interface, ...supertypes]) {
-      for (var accessor in [...type.getters2, ...type.setters2]) {
-        if (accessor is SetterElement) {
-          var name = accessor.displayName;
-          accessorNames.add(name.substring(0, name.length - 1));
-        } else {
-          accessorNames.add(accessor.displayName);
-        }
+      for (var field in type.fields) {
+        accessorNames.add(field.displayName);
+      }
+      for (var getter in type.getters) {
+        accessorNames.add(getter.displayName);
+      }
+      for (var setter in type.setters) {
+        var name = setter.displayName;
+        accessorNames.add(name.substring(0, name.length - 1));
       }
     }
 
@@ -94,7 +96,7 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
   }
 
   List<List<AdapterField>> getAccessors(
-      InterfaceElement2 interface, LibraryElement2 library) {
+      InterfaceElement interface, LibraryElement library) {
     var accessorNames = getAllAccessorNames(interface);
 
     var getters = <AdapterField>[];
@@ -103,9 +105,9 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
       var getter = interface.lookUpGetter(name: name, library: library);
       if (getter != null) {
         var getterAnn =
-            getHiveFieldAnn(getter.variable2) ?? getHiveFieldAnn(getter);
+            getHiveFieldAnn(getter.variable) ?? getHiveFieldAnn(getter);
         if (getterAnn != null) {
-          var field = getter.variable2;
+          var field = getter.variable;
           getters.add(AdapterField(
             getterAnn.index,
             field.displayName,
@@ -118,9 +120,9 @@ class TypeAdapterGenerator extends GeneratorForAnnotation<HiveType> {
       var setter = interface.lookUpSetter(name: '$name=', library: library);
       if (setter != null) {
         var setterAnn =
-            getHiveFieldAnn(setter.variable2) ?? getHiveFieldAnn(setter);
+            getHiveFieldAnn(setter.variable) ?? getHiveFieldAnn(setter);
         if (setterAnn != null) {
-          var field = setter.variable2;
+          var field = setter.variable;
           setters.add(AdapterField(
             setterAnn.index,
             field.displayName,

@@ -1,3 +1,13 @@
+## 2.0.3
+
+- Updated to support `build` ^3.0.0 and `source_gen` ^3.0.0
+- Updated `analyzer` version constraints to `>=4.6.0 <9.0.0`
+- Updated SDK constraint to `>=3.0.0 <4.0.0`
+- Fixed deprecated `TypeChecker.fromRuntime` usage, replaced with `TypeChecker.fromUrl`
+- Fixed constructor detection for newer analyzer versions
+- Removed deprecated lint rules from analysis_options.yaml
+- Updated `source_helper` to ^1.3.0
+
 ## 2.0.1
 
 - Updated `analyzer` version constraints to `>=4.6.0 <7.0.0`

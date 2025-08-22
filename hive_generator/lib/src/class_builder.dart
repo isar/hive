@@ -1,10 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:analyzer/dart/constant/value.dart';
-import 'package:analyzer/dart/element/element2.dart';
+import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
-import 'package:hive/hive.dart';
 import 'package:hive_generator/src/builder.dart';
 import 'package:hive_generator/src/helper.dart';
 import 'package:source_gen/source_gen.dart';
@@ -13,22 +10,24 @@ import 'type_helper.dart';
 
 class ClassBuilder extends Builder {
   ClassBuilder(
-    InterfaceElement2 interface,
+    InterfaceElement interface,
     List<AdapterField> getters,
     List<AdapterField> setters,
   ) : super(interface, getters, setters);
 
-  var hiveListChecker = const TypeChecker.fromRuntime(HiveList);
-  var listChecker = const TypeChecker.fromRuntime(List);
-  var mapChecker = const TypeChecker.fromRuntime(Map);
-  var setChecker = const TypeChecker.fromRuntime(Set);
-  var iterableChecker = const TypeChecker.fromRuntime(Iterable);
-  var uint8ListChecker = const TypeChecker.fromRuntime(Uint8List);
+  var hiveListChecker = const TypeChecker.fromUrl('package:hive/hive.dart#HiveList');
+  var listChecker = const TypeChecker.fromUrl('dart:core#List');
+  var mapChecker = const TypeChecker.fromUrl('dart:core#Map');
+  var setChecker = const TypeChecker.fromUrl('dart:core#Set');
+  var iterableChecker = const TypeChecker.fromUrl('dart:core#Iterable');
+  var uint8ListChecker = const TypeChecker.fromUrl('dart:typed_data#Uint8List');
 
   @override
   String buildRead() {
-    var constr =
-        interface.constructors.firstOrNullWhere((it) => it.displayName.isEmpty);
+    var constr = interface.constructors.firstOrNullWhere(
+        (it) => (it.name?.isEmpty ?? true) ||
+                it.name == interface.name ||
+                it.name == 'new');
     check(constr != null, 'Provide an unnamed constructor.');
 
     // The remaining fields to initialize.
@@ -219,5 +218,5 @@ String _suffixFromType(DartType type) {
 
 String _displayString(DartType e) {
   var suffix = _suffixFromType(e);
-  return '${e.getDisplayString(withNullability: false)}$suffix';
+  return '${e.getDisplayString()}$suffix';
 }
