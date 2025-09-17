@@ -17,7 +17,7 @@ environment:
   sdk: ">=3.1.0 <4.0.0"
 
 dependencies:
-  isar: ^4.0.0-dev.13
+  isar_plus: ^1.0.4
   meta: ^1.9.0
 
 dev_dependencies:
